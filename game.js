@@ -86,14 +86,92 @@ function drawHome(canvas){
   c.drawImage(homeArt,0,(canvas.height-h)/2,canvas.width,h);
  }
 }
-function openPromoUnlock(){
+const lockedMissions=[
+  ["My Family","Family Adventure","family.webp"],
+  ["My House","Mystery House","house.webp"],
+  ["Toys","Toy Factory","toys.webp"],
+  ["Animals","Safari Rescue","safari.webp"],
+  ["Fruits","Fruit Farm","fruit.webp"],
+  ["Food & Drinks","Little Chef","chef.webp"],
+  ["Revision","Hero Challenge II","village-festival.webp"],
+  ["Clothes","Fashion Adventure","fashion.webp"],
+  ["Feelings","Emotion Island","emotion.webp"],
+  ["Weather","Weather Station","weather.webp"],
+  ["Transport","City Explorer","transport.webp"],
+  ["School","School Mystery","school.webp"],
+  ["Daily Routines","A Hero’s Day","routine.webp"],
+  ["Revision","Hero Challenge III","city-review.webp"],
+  ["Positions","Rescue the Kitten","kitten.webp"],
+  ["Describing Things","Monster Creator","monster.webp"],
+  ["Likes & Dislikes","Picnic Party","picnic.webp"],
+  ["Asking Questions","Little Detective","detective.webp"],
+  ["Shopping","Supermarket Mission","market.webp"],
+  ["Conversations","Hero Café","cafe.webp"],
+  ["Storytelling","Magical Storybook","story.webp"],
+  ["Language Application","English Adventure Quest","quest.webp"],
+  ["Final Assessment","Ultimate English Hero","champion.webp"]
+];
+const lockedWorlds=[
+ ['Wonder Village',7,14],
+ ['Adventure City',14,21],
+ ['Mystery Island',21,28],
+ ['Hero Championship',28,30]
+];
+function openPromoUnlock(index){
+ const mission=lockedMissions[index-course.length];
+ const world=lockedWorlds.find(([,start,end])=>index>=start&&index<end);
+ if(!mission||!world)return;
  const dialog=$('promo-unlock');
+ dialog.querySelector('.promo-unlock-banner p').textContent='Day '+(index+1)+' · '+world[0];
+ const title=document.createElement('strong');
+ title.textContent=mission[1];
+ $('promo-unlock-details').replaceChildren('Teruskan ke ',title,' dan terokai semua 30 misi dalam versi penuh.');
  if(!dialog.open)dialog.showModal();
 }
+function appendLockedMissions(container,withArt=false){
+ for(const [world,start,end] of lockedWorlds){
+  const section=document.createElement('section');
+  section.className='section';
+  const heading=document.createElement('h2');
+  heading.textContent=world+' · Day '+(start+1)+'–'+end;
+  section.append(heading);
+  const cards=document.createElement('div');
+  cards.className='cards';
+  for(let index=start;index<end;index++){
+   const [topic,title,image]=lockedMissions[index-course.length];
+   const card=button('',()=>openPromoUnlock(index),withArt?'card':'option');
+   card.dataset.lockedDay=index+1;
+   if(withArt){
+    const thumbnail=document.createElement('img');
+    thumbnail.src='assets/'+image;
+    thumbnail.alt='';
+    thumbnail.loading='lazy';
+    thumbnail.width=480;
+    thumbnail.height=293;
+    thumbnail.style.cssText='display:block;width:100%;height:auto;aspect-ratio:480/293;object-fit:cover;border-bottom:1px solid #4f496a';
+    card.append(thumbnail);
+   }
+   const copy=document.createElement('span');
+   const label=document.createElement('small');
+   label.textContent='Day '+(index+1)+' · '+topic;
+   const name=document.createElement('strong');
+   name.textContent=title;
+   const lock=document.createElement('small');
+   lock.lang='ms';
+   lock.textContent='🔒 Versi penuh';
+   lock.style.cssText='display:block;margin-top:.3em;color:#ffcf52';
+   copy.append(label,name,lock);
+   card.append(copy);
+   cards.append(card);
+  }
+  section.append(cards);
+  container.append(section);
+ }
+}
 function home(){
- screen('<section class="hero"><canvas id="hero-art" width="1000" height="488" aria-hidden="true"></canvas><div><p class="eyebrow">Hero Academy · Versi Promosi</p><h1>English Mastery<br>Adventure</h1><p>7 Days of Fun English Learning</p><p class="muted">Main Day 1–7 di Hero Academy untuk umur 4–7 tahun.</p><button id="begin" class="primary">Enter Hero Academy</button></div></section><section class="section"><div class="row"><h2>Hero Academy missions</h2><span class="muted" id="current"></span></div><div class="cards" id="cards"></div></section><section class="promo-gate" lang="ms" aria-labelledby="promo-gate-title"><div><p class="eyebrow">Day 8 · Wonder Village</p><h2 id="promo-gate-title">Pengembaraan Seterusnya</h2><p>Family Adventure dan misi Day 8–30 tersedia dalam versi penuh.</p></div><button type="button" id="promo-gate-open" class="primary">🔒 Lihat Day 8</button></section>');
+ screen('<section class="hero"><canvas id="hero-art" width="1000" height="488" aria-hidden="true"></canvas><div><p class="eyebrow">Hero Academy · Versi Promosi</p><h1>English Mastery<br>Adventure</h1><p>7 Days of Fun English Learning</p><p class="muted">Main Day 1–7 secara percuma dan intai Day 8–30 dalam versi penuh. Untuk umur 4–7 tahun.</p><button id="begin" class="primary">Enter Hero Academy</button></div></section><section class="section"><div class="row"><h2>Hero Academy missions</h2><span class="muted" id="current"></span></div><div class="cards" id="cards"></div></section>');
  drawHome($('hero-art'));
- $('promo-gate-open').onclick=openPromoUnlock;
+ appendLockedMissions(view,true);
  $('current').textContent=profile?'Age '+profile.age+' · '+levels[profile.level]:'';
  const nextIndex=course.findIndex(m=>!profile?.completed[m.id]);
  if(nextIndex<0)$('begin').textContent='Open Hero Passport';
@@ -178,7 +256,7 @@ function paintMission(canvas,ms){
  }else art.stage(canvas,index,game,ms);
 }
 function launch(index){
- if(index>=course.length){openPromoUnlock();return}
+ if(index>=course.length){openPromoUnlock(index);return}
  const m=course[index], items=baseTasks(index);
  const fruit=m.id==='fruit'?fruitRoute():null;
  const breakAfter=profile.level===0?window.foundationBreakAfter(m,profile.age):undefined;
@@ -547,7 +625,7 @@ function passport(){
   const b=button(m.title+' · '+(profile?.completed[m.id]?'Stamp earned':'Explore'),()=>profile?launch(i):setup(i),'option');
   $('cards').append(b);
  }
- $('cards').append(button('🔒 Day 8 · Wonder Village',openPromoUnlock,'option'));
+ appendLockedMissions(view);
 }
 function dashboard(){
  screen('<div lang="ms"><h1>Ruang Ibu Bapa</h1><div class="columns"><section class="panel"><h2>Profil peranti</h2><div class="row"><button id="test-voice">Uji suara</button><button id="test-voice-slow">Uji suara perlahan</button><span id="voice-status" class="muted" role="status"></span></div><div class="row" id="profiles"></div><br><div class="row"><button id="add-profile">Tambah profil</button><button id="export">Eksport rekod</button></div><details><summary>Import rekod</summary><p>Fail sandaran akan menggantikan profil pada peranti ini selepas anda mengesahkan.</p><label>Pilih fail sandaran<input type="file" id="import-file" accept=".json,application/json"></label><button id="import">Semak dan import</button></details><p id="notice" role="status"></p><p class="muted">Gunakan bersama penjaga. Profil hanya menyimpan umur, aras dan aktiviti pada pelayar ini.</p></section><section class="panel" id="progress"></section></div><section class="panel section" id="learning"></section></div>');
