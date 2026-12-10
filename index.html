@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Thirty playable English learning adventures for ages 4–7.">
+<title>English Mastery Adventure | EDU KIDZ GENIUS HEROES</title>
+<link rel="icon" type="image/webp" href="assets/edukidz-genius-heroes.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Keep the mission map scrollable. Fit the game board to the mobile screen. */
+body {
+ font-family: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", cursive;
+ font-size: clamp(1.0625rem, 2.3vw, 1.1875rem);
+}
+button, select, input { font-family: inherit; }
+.brand-logo { display:block; width:56px; height:56px; object-fit:contain; }
+.game #prompt { font-size:clamp(1.25rem, 4.9vw, 2.15rem); line-height:1.13; }
+.game .option { font-size:1rem; line-height:1.1; }
+@media (max-width: 740px), (max-height: 540px) and (pointer: coarse) {
+ body:has(.game) {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+ }
+ body:has(.game) > header {
+  width:100%;
+  padding:4px 10px;
+  gap:4px;
+ }
+ body:has(.game) > footer { display:none; }
+ body:has(.game) .brand { font-size:.91rem; gap:5px; min-height:44px; }
+ body:has(.game) .brand-logo { width:38px; height:38px; }
+ body:has(.game) nav { gap:4px; }
+ body:has(.game) nav button { font-size:.875rem; padding:3px 7px; }
+ body:has(.game) > main {
+  margin:0 auto;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  width:100%;
+  min-height:0;
+  padding:0 8px max(5px, env(safe-area-inset-bottom));
+ }
+ body:has(.game) .toolbar { margin-bottom:4px; gap:4px; }
+ body:has(.game) .toolbar .eyebrow { margin:0 0 2px; font-size:.75rem; letter-spacing:.06em; }
+ body:has(.game) .game-title { font-size:clamp(1.19rem, 5vw, 1.62rem); margin:0; }
+ body:has(.game) .toolbar #map { padding:4px 8px; font-size:.9rem; }
+ body:has(.game) .game {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  min-height:0;
+  gap:5px;
+ }
+ body:has(.game) .stage, body:has(.game) .panel { border-radius:14px; }
+ body:has(.game) .stage canvas {
+  width:min(100%, clamp(138px, 41dvh, 393px));
+  height:auto;
+  aspect-ratio:800 / 488;
+  margin-inline:auto;
+ }
+ body:has(.game) .stage-label { display:none; }
+ body:has(.game) #controls {
+  align-self:stretch;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:8px;
+  font-size:1rem;
+  line-height:1.17;
+ }
+ #controls .eyebrow { font-size:.75rem; margin-bottom:3px; letter-spacing:.055em; }
+ #controls #prompt { margin:0 0 5px; }
+ #controls p { margin-bottom:4px; }
+ #controls .row { gap:4px; margin-block:3px; }
+ #controls .row button { padding:4px 7px; font-size:.94rem; line-height:1.08; }
+ #controls #voice-status:empty, #controls #message:empty { display:none; }
+ #controls .status { min-height:0; }
+ #controls .mission-step { padding:4px 6px; margin:4px 0; gap:2px 6px; }
+ #controls .options { margin:4px 0; gap:4px; }
+ #controls .option { min-height:48px; padding:3px 2px; }
+ #controls .option canvas { width:40px; height:34px; }
+ #controls .options:has(.option:nth-child(4)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ #controls #basket-items button { min-height:44px; }
+}
+@media (max-height: 720px) and (max-width: 740px) and (orientation: portrait) {
+ body:has(.game) .stage canvas { width:min(100%, clamp(128px, 33dvh, 232px)); }
+ body:has(.game #basket-items) .stage canvas { width:min(100%, clamp(130px, 25dvh, 190px)); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+ body:has(.game) .game {
+  grid-template-columns:minmax(0, 44fr) minmax(0, 56fr);
+  grid-template-rows:minmax(0,1fr);
+ }
+ body:has(.game) .stage { align-self:stretch; }
+ body:has(.game) .stage canvas { width:min(100%, calc((100dvh - 105px) * 1.63)); }
+}
+
+.parent-intro { display:none; }
+body:has(#view .hero) .parent-intro {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;
+ gap:.65rem 1rem;
+ width:min(calc(100% - 28px), 1168px);
+ margin:0 auto .15rem;
+ padding:.75rem .85rem;
+ border:1px solid #d7b36e;
+ border-radius:1rem;
+ background:linear-gradient(115deg,#43376e,#2c284f 63%,#30233e);
+ color:#fff5dd;
+ box-shadow:0 5px 16px #1b123350;
+}
+.parent-intro-age {
+ padding:.4rem .55rem;
+ border:1px solid #d7b36e;
+ border-radius:.65rem;
+ color:#ffe49d;
+ font-weight:700;
+ white-space:nowrap;
+}
+.parent-intro h2 { margin:0 0 .22rem; font-size:clamp(1.2rem, 4.6vw, 1.55rem); }
+.parent-intro p { margin:0; line-height:1.3; }
+.parent-intro button { min-height:44px; }
+@media(max-width:630px){
+ body:has(#view .hero) .parent-intro {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:.55rem .65rem;
+ }
+ .parent-intro-age { grid-column:2; grid-row:1; font-size:.9rem; }
+ .parent-intro-copy { grid-column:1; grid-row:1; }
+ .parent-intro button { grid-column:1 / -1; justify-self:start; }
+}
+</style>
+<script defer src="content.js"></script><script defer src="audio-index.js"></script><script defer src="prop-sheets.js"></script><script defer src="city-sheets.js"></script><script defer src="route-sheets.js"></script><script defer src="art.js"></script><script defer src="game.js"></script>
+</head>
+<body>
+<header><button class="brand" id="home"><img class="brand-logo" src="assets/edukidz-genius-heroes.webp" width="56" height="56" alt=""><span>EDU KIDZ<br><small>GENIUS HEROES</small></span></button>
+<nav aria-label="Main"><button id="passport">Hero Passport</button><button id="parents" lang="ms">Ibu Bapa</button></nav></header>
+<aside class="parent-intro" lang="ms" aria-labelledby="parent-intro-title">
+ <span class="parent-intro-age">4–7 tahun</span>
+ <div class="parent-intro-copy">
+  <h2 id="parent-intro-title">Pilih umur, mula misi!</h2>
+  <p>Di tab <strong>Ibu Bapa</strong>, tekan <strong>Tambah profil</strong> dan pilih umur anak. Dah ada profil? Pilih profil anak untuk sambung.</p>
+ </div>
+ <button class="primary" type="button" id="open-parent-intro">Buka Ibu Bapa</button>
+</aside>
+<script>
+ document.getElementById('open-parent-intro').addEventListener('click', () => {
+  document.getElementById('parents').click();
+ });
+</script>
+<main id="view"></main>
+<footer>owned by EDU KIDZ GENIUS HEROES</footer>
+<dialog id="promo-unlock" lang="ms" aria-labelledby="promo-unlock-title" aria-describedby="promo-unlock-details">
+ <div class="promo-unlock-banner">
+  <img src="assets/edukidz-genius-heroes.webp" width="64" height="64" alt="EDU KIDZ GENIUS HEROES">
+  <p>DAY 8 · WONDER VILLAGE</p>
+ </div>
+ <div class="promo-unlock-content">
+  <h2 id="promo-unlock-title">Hubungi Affliate Edu Kidz Genius Heroes untuk Unlock Game Seterusnya</h2>
+  <p id="promo-unlock-details">Teruskan ke <strong>Family Adventure</strong> dan terokai misi Day 8–30 dalam versi penuh.</p>
+  <form method="dialog"><button type="submit" class="primary" autofocus>Kembali ke permainan</button></form>
+ </div>
+</dialog>
+</body></html>

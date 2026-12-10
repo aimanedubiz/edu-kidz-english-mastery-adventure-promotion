@@ -1,0 +1,14 @@
+EDU KIDZ English Mastery Adventure — synthetic British English preview narration.
+
+Generated using the Piper en_GB-cori-medium model from rhasspy/piper-voices:
+https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/cori/medium
+
+Voice source: Cori Samuel’s LibriVox audiobook readings.
+Training dataset: Hi-Fi Multi-Speaker English TTS Dataset (NVIDIA Corporation).
+Source: https://www.openslr.org/109/
+Dataset licence as declared by the model card: CC BY 4.0.
+Licence text: https://creativecommons.org/licenses/by/4.0/
+Dataset authors: Evelina Bakhturina, Vitaly Lavrukhin, Boris Ginsburg and Yang Zhang.
+The distributed files are new synthetic pronunciations of EDU KIDZ scripts, encoded in MP3, with speech rate and audio formatting adjusted. The original model, training recordings and synthesis runtime are omitted.
+
+Preview narration. No endorsement by the voice source or dataset authors is implied.
